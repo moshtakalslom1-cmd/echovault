@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EchoVault | كبسولة الزمن المشفرة</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- خلفية الجزيئات المتحركة -->
+    <canvas id="bgCanvas"></canvas>
+    <div class="ambient-glow glow-1"></div>
+    <div class="ambient-glow glow-2"></div>
+
+    <!-- الشريط العلوي -->
+    <header class="navbar">
+        <div class="logo" onclick="resetToHome()">
+            <div class="logo-icon">⏳</div>
+            <div class="logo-text">
+                <span class="brand-name">ECHO<span class="highlight">VAULT</span></span>
+                <span class="brand-tag">خزنة الزمن المشفرة</span>
+            </div>
+        </div>
+        <div class="nav-actions">
+            <button id="soundToggle" class="icon-btn" title="تفعيل/كتم المؤثرات الصوتية">
+                🔊
+            </button>
+            <button class="btn-secondary-sm" onclick="openHowItWorks()">كيف يعمل؟</button>
+        </div>
+    </header>
+
+    <!-- الحاوية الرئيسية -->
+    <main class="container">
+        
+        <!-- القسم 1: واجهة إنشاء كبسولة جديدة -->
+        <section id="createSection" class="glass-card active-section">
+            <div class="card-header">
+                <span class="badge">تشفير محلي فائق الأمان AES-256</span>
+                <h1>أغلق رسالتك في كبسولة زمنية</h1>
+                <p>اكتب سراً، توقعاً، أو رسالة للمستقبل. لن يتمكن أحد في العالم من فتحها قبل الوقت الذي تحدده بالثانية.</p>
+            </div>
+
+            <form id="capsuleForm" class="capsule-form">
+                <div class="form-row">
+                    <div class="input-group">
+                        <label for="senderName">اسم المرسل (اختياري)</label>
+                        <input type="text" id="senderName" placeholder="مثال: مجهول، أو اسمك..." maxlength="40">
+                    </div>
+                    <div class="input-group">
+                        <label for="capsuleTitle">عنوان الكبسولة (يظهر للجميع قبل الفتح)</label>
+                        <input type="text" id="capsuleTitle" placeholder="مثال: توقعي لنهائي البطولة، أو سر خطير..." required maxlength="70">
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="secretMessage">محتوى الرسالة السرية (مشفرة بالكامل)</label>
+                    <textarea id="secretMessage" rows="5" placeholder="اكتب هنا رسالتك السرية، رابط هدية، اعتراف، أو رسالة لنفسك في المستقبل..." required maxlength="2000"></textarea>
+                    <div class="char-counter"><span id="charCount">0</span> / 2000</div>
+                </div>
+
+                <div class="time-selector-box">
+                    <label>متى يُسمح بفتح الكبسولة؟</label>
+                    <div class="quick-presets">
+                        <button type="button" class="preset-btn" data-minutes="1">بعد دقيقة (للتجربة)</button>
+                        <button type="button" class="preset-btn" data-minutes="60">بعد ساعة</button>
+                        <button type="button" class="preset-btn" data-minutes="1440">بعد 24 ساعة</button>
+                        <button type="button" class="preset-btn" data-minutes="10080">بعد أسبوع</button>
+                        <button type="button" class="preset-btn" data-minutes="43200">بعد شهر</button>
+                    </div>
+                    <div class="datetime-wrapper">
+                        <input type="datetime-local" id="unlockDateTime" required>
+                    </div>
+                </div>
+
+                <div class="security-options">
+                    <label class="checkbox-container">
+                        <input type="checkbox" id="selfDestruct">
+                        <span class="checkmark"></span>
+                        <span class="checkbox-text">تدمير ذاتي بعد القراءة (تختفي الرسالة فور إغلاق الصفحة)</span>
+                    </label>
+                </div>
+
+                <button type="submit" class="btn-primary-glow" id="sealBtn">
+                    <span class="btn-icon">🔒</span>
+                    <span>تشفير وإغلاق الكبسولة الزمنية الآن</span>
+                </button>
+            </form>
+        </section>
+
+        <!-- القسم 2: واجهة نجاح التشفير ومشاركة الرابط -->
+        <section id="shareSection" class="glass-card hidden-section">
+            <div class="success-animation">
+                <div class="lock-ring">🔐</div>
+            </div>
+            <h2>تم إغلاق الكبسولة وتشفيرها بنجاح!</h2>
+            <p class="subtitle">هذه الكبسولة مغلقة زمنياً حتى: <strong id="displayUnlockDate" class="highlight-text"></strong></p>
+
+            <div class="share-box">
+                <label>رابط الكبسولة المشفر (انسخه وشاركه مع أي شخص):</label>
+                <div class="copy-group">
+                    <input type="text" id="generatedLink" readonly>
+                    <button type="button" id="copyLinkBtn" class="btn-copy">نسخ الرابط</button>
+                </div>
+            </div>
+
+            <div class="share-social-grid">
+                <button type="button" class="social-btn whatsapp" onclick="shareToWhatsApp()">مشاركة عبر واتساب</button>
+                <button type="button" class="social-btn twitter" onclick="shareToTwitter()">نشر على X (تويتر)</button>
+                <button type="button" class="social-btn preview" onclick="previewCreatedCapsule()">معاينة الكبسولة المغلقة</button>
+            </div>
+
+            <button type="button" class="btn-ghost" onclick="resetToHome()">+ إنشاء كبسولة زمنية جديدة</button>
+        </section>
+
+        <!-- القسم 3: واجهة استقبال وفتح الكبسولة (العداد التنازلي + كشف السر) -->
+        <section id="viewSection" class="glass-card hidden-section">
+            <div class="capsule-meta">
+                <span class="status-pill" id="capsuleStatusPill">🔒 كبسولة مغلقة زمنياً</span>
+                <span class="sender-tag" id="viewSender">من: مجهول</span>
+            </div>
+
+            <h2 id="viewTitle" class="capsule-main-title">عنوان الكبسولة</h2>
+
+            <!-- حالة الانتظار والعداد التنازلي -->
+            <div id="lockedState" class="locked-container">
+                <div class="countdown-grid">
+                    <div class="time-box">
+                        <span id="cdDays" class="time-num">00</span>
+                        <span class="time-label">يوم</span>
+                    </div>
+                    <div class="time-sep">:</div>
+                    <div class="time-box">
+                        <span id="cdHours" class="time-num">00</span>
+                        <span class="time-label">ساعة</span>
+                    </div>
+                    <div class="time-sep">:</div>
+                    <div class="time-box">
+                        <span id="cdMinutes" class="time-num">00</span>
+                        <span class="time-label">دقيقة</span>
+                    </div>
+                    <div class="time-sep">:</div>
+                    <div class="time-box">
+                        <span id="cdSeconds" class="time-num">00</span>
+                        <span class="time-label">ثانية</span>
+                    </div>
+                </div>
+
+                <div class="progress-track">
+                    <div id="timeProgressBar" class="progress-fill"></div>
+                </div>
+
+                <p class="lock-notice">
+                    ⚠️ محتوى هذه الرسالة مشفر رياضياً. لا يمكن لأي أداة أو متصفح فك تشفيرها قبل انتهاء العداد التنازلي.
+                </p>
+            </div>
+
+            <!-- حالة فتح الكبسولة وكشف الرسالة -->
+            <div id="unlockedState" class="unlocked-container hidden">
+                <div class="unlock-banner">✨ انتهى الانتظار! تم فك التشفير بنجاح ✨</div>
+                <div id="destructWarning" class="destruct-alert hidden">
+                    🔥 تنبيه: هذه الكبسولة مبرمجة للتدمير الذاتي. بمجرد مغادرة هذه الصفحة ستُمحى للأبد!
+                </div>
+                <div class="secret-content-box">
+                    <p id="revealedMessage"></p>
+                </div>
+                <div class="unlocked-actions">
+                    <button type="button" class="btn-secondary-sm" onclick="copyRevealedText()">نسخ نص الرسالة</button>
+                    <button type="button" class="btn-primary-sm" onclick="resetToHome()">اصنع كبسولتك الخاصة</button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- نافذة شرح الفكرة -->
+    <div id="infoModal" class="modal-overlay hidden">
+        <div class="modal-box glass-card">
+            <button class="close-modal" onclick="closeHowItWorks()">✕</button>
+            <h3>كيف يعمل EchoVault؟</h3>
+            <ul class="info-list">
+                <li><strong>1. تشفير حقيقي:</strong> يتم تشفير رسالتك داخل متصفحك مباشرة باستخدام معيار التشفير المتقدم.</li>
+                <li><strong>2. بدون قواعد بيانات:</strong> بياناتك المشفرة تُدمج بالكامل داخل الرابط نفسه، مما يضمن خصوصية 100% وسرعة فائقة دون أي سيرفرات.</li>
+                <li><strong>3. قفل زمني:</strong> عند مشاركة الرابط، يظهر للجميع عنوان الكبسولة والعداد التنازلي فقط، وتُفتح الرسالة تلقائياً في اللحظة المحددة.</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- نظام الإشعارات المنبثقة -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
